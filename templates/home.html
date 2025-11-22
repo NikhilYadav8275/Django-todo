@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Realistic Todo App</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        /* Soft matte background */
+        body {
+            background: #f2eee5;  /* light soft cream */
+            color: #4a3f35;       /* dark brown text */
+            font-family: "Inter", sans-serif;
+        }
+
+        h2, h4 {
+            font-weight: 700;
+            color: #3c332b; /* deeper warm brown */
+        }
+
+        .task-card {
+            background: #fff8f0;         /* pastel peach */
+            border: 1px solid #e3d9cd;   /* soft border */
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 12px;
+            transition: 0.25s;
+        }
+
+        .task-card:hover {
+            background: #fff3e3;
+            box-shadow: 0 4px 14px rgba(0,0,0,0.09);
+        }
+
+        .completed-text {
+            text-decoration: line-through;
+            color: #857d75;
+        }
+
+        .scroll-area {
+            height: 420px;
+            overflow-y: auto;
+        }
+
+        .input-field {
+            background: #fff8f0;
+            border: 1px solid #d7cabc;
+            border-radius: 12px;
+            padding-left: 14px;
+            height: 56px;
+            font-size: 16px;
+            color: #4a3f35;
+        }
+
+        .input-field::placeholder {
+            color: #a69484;
+        }
+
+        .btn-soft {
+            border-radius: 10px;
+            padding: 10px 20px;
+            border: none;
+            font-weight: 600;
+        }
+
+        .btn-add {
+            background: #d38f5f; /* warm soft brown */
+            color: white;
+        }
+
+        .btn-add:hover {
+            background: #c37f4e;
+        }
+
+        .btn-done {
+            background: #7eb77f; /* pastel green */
+            color: white;
+        }
+
+        .btn-done:hover {
+            background: #6da96d;
+        }
+
+        .btn-undo {
+            background: #cf6747; /* muted tomato */
+            color: white;
+        }
+
+        .btn-undo:hover {
+            background: #ba5638;
+        }
+
+        .btn-edit {
+            background: #6aa6c8; /* pastel blue */
+            color: white;
+        }
+
+        .btn-edit:hover {
+            background: #5c98ba;
+        }
+
+        .btn-delete {
+            background: #e07070; /* soft red */
+            color: white;
+        }
+
+        .btn-delete:hover {
+            background: #d15f5f;
+        }
+    </style>
+
+</head>
+<body>
+
+<div class="container py-5">
+
+<div class="text-center mb-4">
+    <h2>To-Do Dashboard</h2>
+    <p class="text-muted">{% now "l, jS F Y" %}</p>
+</div>
+<div class="row g-4">
+        <div class="col-lg-7">
+            <h4>Today's Tasks</h4>
+
+            <div class="scroll-area">
+
+                {% for task in tasks %}
+                <div class="task-card d-flex justify-content-between align-items-center">
+
+                    <span class="{% if task.is_completed %}completed-text{% endif %}">
+                        {{ task.task_name }}
+                    </span>
+
+                    <div>
+                        {% if not task.is_completed %}
+                        <a href="{% url 'mark' task.id %}" class="btn btn-done btn-soft btn-sm">
+                            <i class="fa fa-check"></i>
+                        </a>
+                        {% endif %}
+
+                        <a href="{% url 'update' task.id %}" class="btn btn-edit btn-soft btn-sm">
+                            <i class="fa fa-pencil"></i>
+                        </a>
+
+                        <a href="{% url 'delete' task.id %}" class="btn btn-delete btn-soft btn-sm">
+                            <i class="fa fa-trash"></i>
+                        </a>
+                    </div>
+
+                </div>
+                {% empty %}
+                <p class="text-muted">No tasks added yet.</p>
+                {% endfor %}
+
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <h4>Completed Tasks</h4>
+
+            <div class="scroll-area">
+
+                {% for task in completed_task %}
+                <div class="task-card">
+
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="completed-text">{{ task.task_name }}</span>
+
+                        <a href="{% url 'undone' task.id %}" class="btn btn-undo btn-soft btn-sm">
+                            <i class="fa fa-undo"></i>
+                        </a>
+                    </div>
+
+                </div>
+                {% empty %}
+                <p class="text-muted">No completed tasks yet.</p>
+                {% endfor %}
+
+            </div>
+        </div>
+    </div>
+
+    <div class="mt-4">
+        <form action="{% url 'addTask' %}" method="POST" class="d-flex gap-3">
+            {% csrf_token %}
+            <input type="text" name="task" class="form-control input-field"
+                   placeholder="Add a new task..." required>
+
+            <button class="btn btn-add btn-soft">
+                <i class="fa fa-plus"></i> Add Task
+            </button>
+        </form>
+    </div>
+
+</div>
+
+</body>
+</html>
